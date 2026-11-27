@@ -1,0 +1,27 @@
+name: Bug report
+description: Report an issue with EPH Controls Plus.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Integration and Home Assistant versions
+    validations:
+      required: true
+  - type: input
+    id: controller
+    attributes:
+      label: Controller model, firmware and EMBER device type
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: Expected and actual behaviour
+      description: Include the zone mode and steps to reproduce. Exclude account details, credentials and private URLs.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Anonymised logs or point changes
+      description: Review diagnostics for names and schedules before sharing. Never attach raw configuration or credentials.
