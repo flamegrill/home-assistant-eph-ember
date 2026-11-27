@@ -1,0 +1,99 @@
+name: Security
+
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Credentials and Git history
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install checksum-verified Gitleaks
+        env:
+          GITLEAKS_VERSION: '8.30.1'
+          GITLEAKS_SHA256: '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb'
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            --output "$RUNNER_TEMP/gitleaks.tar.gz"
+          printf '%s  %s\n' "$GITLEAKS_SHA256" "$RUNNER_TEMP/gitleaks.tar.gz" | sha256sum --check --status
+          mkdir -p "$RUNNER_TEMP/security-bin"
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/security-bin" gitleaks
+          echo "$RUNNER_TEMP/security-bin" >> "$GITHUB_PATH"
+      - name: Scan all reachable commits without printing secrets
+        run: gitleaks git --redact --log-opts='--all' .
+      - name: Download release assets for archive scanning
+        if: github.event_name == 'release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          args=(--repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/release-assets")
+          if [[ -n "$RELEASE_TAG" ]]; then
+            args+=("$RELEASE_TAG")
+          fi
+          gh release download "${args[@]}"
+      - name: Scan release downloads, including ZIP contents
+        if: github.event_name == 'release' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: gitleaks dir --redact --max-archive-depth 2 "$RUNNER_TEMP/release-assets"
+
+  code:
+    name: Python security analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements-security.txt
+      - name: Scan integration runtime code with Bandit
+        run: bandit -r custom_components -q
+
+  dependencies:
+    name: Known dependency vulnerabilities
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+      - name: Resolve integration, Home Assistant, test and scanner dependencies
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          manifest = json.loads(Path('custom_components/eph_controls_plus/manifest.json').read_text())
+          Path(os.environ['RUNNER_TEMP'], 'integration-requirements.txt').write_text(
+              '\n'.join(manifest['requirements']) + '\n'
+          )
+          PY
+          python -m pip install -r requirements-test.txt -r requirements-security.txt \
+            -r "$RUNNER_TEMP/integration-requirements.txt"
+      - name: Fail on known vulnerabilities or incomplete audit
+        run: pip-audit --strict --progress-spinner off
