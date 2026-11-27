@@ -1,0 +1,33 @@
+{
+  "title": "EPH Controls Plus",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your EMBER account",
+        "description": "Use your EPH EMBER app login. This custom integration has its own entities, separate from built-in EPH Controls.",
+        "data": {
+          "username": "Email",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect EMBER",
+        "description": "Update the password for {username}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to EMBER. Check connectivity and try again.",
+      "invalid_auth": "Invalid EMBER login.",
+      "unknown": "Unexpected error connecting to EMBER."
+    },
+    "abort": {
+      "already_configured": "This EMBER account is already configured.",
+      "reauth_successful": "EMBER login updated.",
+      "wrong_account": "Use the original EMBER account."
+    }
+  }
+}
+

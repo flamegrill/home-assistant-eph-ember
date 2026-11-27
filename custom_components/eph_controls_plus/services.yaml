@@ -1,0 +1,49 @@
+boost:
+  name: Boost zone
+  description: Start a timed boost on a supported EPH Controls Plus zone. Commands are sent to the gateway; execution is reconciled from later reports.
+  target:
+    entity:
+      integration: eph_controls_plus
+      domain: climate
+  fields:
+    duration:
+      name: Duration
+      description: Half-hour steps on type 514; whole hours on types 2 and 4.
+      default: 1
+      selector:
+        number:
+          min: 0.5
+          max: 3
+          step: 0.5
+          unit_of_measurement: h
+          mode: slider
+    temperature:
+      name: Boost temperature
+      description: Optional Celsius target, in 0.5 degree steps. Not supported for hot water zones.
+      selector:
+        number:
+          min: 5
+          max: 35
+          step: 0.5
+          unit_of_measurement: °C
+cancel_boost:
+  name: Cancel boost
+  description: Cancel the active boost on a supported EPH Controls Plus zone.
+  target:
+    entity:
+      integration: eph_controls_plus
+      domain: climate
+set_advance:
+  name: Set advance
+  description: Advance to the next scheduled state, or cancel advance. The zone must be in Auto mode. Supported on controller types 2, 4 and 514.
+  target:
+    entity:
+      integration: eph_controls_plus
+      domain: climate
+  fields:
+    active:
+      name: Advance active
+      required: true
+      selector:
+        boolean:
+
