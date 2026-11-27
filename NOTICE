@@ -1,0 +1,15 @@
+EPH Controls Plus
+Derived from the Home Assistant EPH Controls integration:
+https://github.com/home-assistant/core/tree/2026.11.3/homeassistant/components/ephember
+and its development config flow reviewed on 2026-11-27.
+Home Assistant and its contributors. Licensed under Apache-2.0.
+
+Modified: separate integration domain; UI setup; shared coordinator;
+timed boost and cancellation; advance controls; status and countdown sensors;
+capability checks; error handling and tests.
+
+Depends on pyephember2 0.5.0 (MIT):
+https://github.com/roberty99/pyephember2
+Authors include Thomas Troy and Robert Young.
+Dependency code is installed separately by Home Assistant, not bundled.
+
