@@ -1,0 +1,100 @@
+# Replace entity IDs with those from your own installation.
+type: vertical-stack
+cards:
+- type: entities
+  title: Boiler · Hot Water
+  show_header_toggle: false
+  entities:
+  - entity: climate.hot_water
+    name: Mode
+  - entity: switch.hot_water_advance
+    name: Advance schedule
+- type: grid
+  columns: 3
+  square: false
+  cards:
+  - type: button
+    entity: button.hot_water_boost_30min
+    name: 30 min
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.hot_water_boost_30min
+  - type: button
+    entity: button.hot_water_boost_1h
+    name: 1 hour
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.hot_water_boost_1h
+  - type: button
+    entity: button.hot_water_boost_2h
+    name: 2 hours
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.hot_water_boost_2h
+  - type: button
+    entity: button.hot_water_boost_3h
+    name: 3 hours
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.hot_water_boost_3h
+  - type: button
+    entity: button.hot_water_cancel_boost
+    name: Cancel boost
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.hot_water_cancel_boost
+- type: glance
+  title: Zone status
+  columns: 4
+  entities:
+  - entity: binary_sensor.hot_water_online
+    name: Online
+  - entity: binary_sensor.hot_water_boiler_demand
+    name: Demand
+  - entity: binary_sensor.hot_water_boost_active
+    name: Boost
+  - entity: binary_sensor.hot_water_advance_active
+    name: Advance
+- type: entities
+  show_header_toggle: false
+  entities:
+  - entity: sensor.hot_water_boost_remaining
+    name: Boost remaining
+  - entity: sensor.hot_water_boost_ends_at
+    name: Boost ends at
+- type: markdown
+  title: Hot Water programme
+  entity_id:
+  - climate.hot_water
+  content: '{% set schedule = state_attr(''climate.hot_water'', ''weekly_schedule'')
+    or {} %}{% if schedule %}
+
+    | Day | P1 | P2 | P3 |
+
+    | :-- | :-- | :-- | :-- |
+
+    {% for day in [''Monday'',''Tuesday'',''Wednesday'',''Thursday'',''Friday'',''Saturday'',''Sunday'']
+    %}| {{ day[:3] }} | {% for n in range(1,4) %}{% set periods = schedule.get(day,
+    []) | selectattr(''period'', ''equalto'', ''P'' ~ n) | list %}{% if periods %}{{
+    periods[0].start }}–{{ periods[0].end }}{% else %}—{% endif %} | {% endfor %}
+
+    {% endfor %}
+
+    Times are local. Boost extends an active programme; Advance is available in Auto.
+
+    {% else %}The programmed schedule is temporarily unavailable.{% endif %}'

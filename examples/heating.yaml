@@ -1,0 +1,79 @@
+# Replace entity IDs with those from your own installation.
+type: vertical-stack
+cards:
+- type: entities
+  title: Boiler · Heating
+  show_header_toggle: false
+  entities:
+  - entity: climate.zone2_2
+    name: Mode
+  - entity: switch.zone2_advance
+    name: Advance schedule
+- type: grid
+  columns: 3
+  square: false
+  cards:
+  - type: button
+    entity: button.zone2_boost_30min
+    name: 30 min
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.zone2_boost_30min
+  - type: button
+    entity: button.zone2_boost_1h
+    name: 1 hour
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.zone2_boost_1h
+  - type: button
+    entity: button.zone2_boost_2h
+    name: 2 hours
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.zone2_boost_2h
+  - type: button
+    entity: button.zone2_boost_3h
+    name: 3 hours
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.zone2_boost_3h
+  - type: button
+    entity: button.zone2_cancel_boost
+    name: Cancel boost
+    show_state: false
+    tap_action:
+      action: perform-action
+      perform_action: button.press
+      target:
+        entity_id: button.zone2_cancel_boost
+- type: glance
+  title: Zone status
+  columns: 4
+  entities:
+  - entity: binary_sensor.zone2_online
+    name: Online
+  - entity: binary_sensor.zone2_boiler_demand
+    name: Demand
+  - entity: binary_sensor.zone2_boost_active
+    name: Boost
+  - entity: binary_sensor.zone2_advance_active
+    name: Advance
+- type: entities
+  show_header_toggle: false
+  entities:
+  - entity: sensor.zone2_boost_remaining
+    name: Boost remaining
+  - entity: sensor.zone2_boost_ends_at
+    name: Boost ends at
