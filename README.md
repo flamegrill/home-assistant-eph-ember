@@ -3,7 +3,7 @@
 A standalone custom Home Assistant integration for **EPH Controls EMBER** heating and hot water.
 
 [![Tests](https://github.com/flamegrill/home-assistant-eph-ember/actions/workflows/tests.yml/badge.svg)](https://github.com/flamegrill/home-assistant-eph-ember/actions/workflows/tests.yml)
-[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=flamegrill&repository=home-assistant-eph-ember&category=integration)
+[Install via Marketplace](#install-via-marketplace)
 
 Version **0.2.3**. Requires **Home Assistant 2026.11.3 or later** and an EMBER
 account with a connected Wi-Fi gateway.
@@ -107,18 +107,24 @@ Login details are stored in Home Assistant's configuration-entry storage. They
 are not read from `secrets.yaml` automatically and are not included in this
 source package. No login details are included in the downloadable archives.
 
-### HACS
+### Install via Marketplace
 
 After disabling the built-in EPH integration as described above:
 
-1. Open **HACS → ⋮ → Custom repositories**.
-2. Add `https://github.com/flamegrill/home-assistant-eph-ember` with type **Integration**.
-3. Find **EPH Controls Plus**, download it, and restart Home Assistant.
-4. Add **EPH Controls Plus** from **Settings → Devices & services** and sign in
+1. Open **Settings → Marketplace**.
+2. Choose **Add from link**.
+3. Paste `https://github.com/flamegrill/home-assistant-eph-ember` and select **Add**.
+4. Install **EPH Controls Plus** from its Marketplace page, then restart Home Assistant.
+5. Add **EPH Controls Plus** from **Settings → Devices & services** and sign in
    with your existing EMBER account.
 
-This is a HACS custom repository; it is not listed in the default HACS catalog.
-See [HACS custom repository instructions](https://www.hacs.xyz/docs/faq/custom_repositories/).
+The repository is available by GitHub link; it is not yet in the default
+Marketplace catalog. The route above was checked in Home Assistant 2026.11.3.
+
+**Older installations with a separate HACS interface:** open **HACS → ⋮ →
+Custom repositories**, add the same URL as an **Integration**, download
+**EPH Controls Plus**, and restart. This repository retains HACS-compatible
+metadata and layout for those installations.
 
 ### Dashboard examples
 

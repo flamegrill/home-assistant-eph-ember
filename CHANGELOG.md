@@ -3,7 +3,7 @@
 ## 0.2.3 — 2026-11-27
 
 First public GitHub release. Includes the live-tested 0.2.2 controls, with
-repository metadata, HACS installation instructions, original project icon,
+repository metadata, Settings → Marketplace installation instructions, original project icon,
 dashboard examples, issue templates and automated checks. The integration domain
 remains `eph_controls_plus`; runtime control behaviour is unchanged from 0.2.2.
 
