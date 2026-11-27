@@ -251,3 +251,26 @@ of the behaviour. Read [CONTRIBUTING.md](CONTRIBUTING.md) before collecting
 protocol samples. Do not post credentials, private Home Assistant URLs or raw
 configuration files. Other controller types need hardware feedback before
 support can be claimed beyond the scope in the table above.
+
+## Automated security checks
+
+The [Security workflow](https://github.com/flamegrill/home-assistant-eph-ember/actions/workflows/security.yml)
+runs on pushes, pull requests, published releases, weekly on Monday, and manually
+from the Actions tab. It fails if a scanner finds an issue or cannot complete.
+
+- **Gitleaks** scans all reachable Git history, including secrets subsequently
+  deleted from the working tree. Output is redacted. On releases, scheduled runs
+  and manual runs it also scans release downloads, including nested ZIP contents.
+- **Bandit** checks the integration's runtime Python for unsafe code patterns.
+- **pip-audit** checks the resolved integration, Home Assistant, test and scanner
+  dependencies against known vulnerability advisories. Integration requirements
+  are read from manifest.json as well as the test requirements file.
+
+The workflow uses a read-only GitHub token, does not persist checkout credentials,
+and has no user credentials. Third-party Actions are pinned to commit SHAs;
+the Gitleaks binary has a fixed version and verified SHA-256 checksum. Keep these
+pins and requirements-security.txt current when maintaining the checks.
+
+These checks complement code review; passing does not prove the absence of all
+security flaws. A failed check is visible on commits and pull requests; mandatory
+merge enforcement depends on the repository's branch protection settings.
